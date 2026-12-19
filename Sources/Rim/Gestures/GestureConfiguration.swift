@@ -118,6 +118,7 @@ public final class GestureConfiguration {
     public static let keyboardSensitivityKey = "glide_keyboard_sensitivity"
     public static let nightShiftSensitivityKey = "glide_night_shift_sensitivity"
     public static let threeFingerTapActionKey = "glide_three_finger_tap_action"
+    public static let checksForUpdatesKey = "glide_check_for_updates"
     public static let hotkeyEnabledKey = "glide_hotkey_enabled"
     public static let hotkeyKeyCodeKey = "glide_hotkey_key_code"
     public static let hotkeyModifiersKey = "glide_hotkey_modifiers"
@@ -136,6 +137,7 @@ public final class GestureConfiguration {
     public static let defaultEdgeZoneHeightMode: Int = 0 // Entire Edge
     public static let defaultRequireModifier: Bool = false
     public static let defaultAppearance: String = "system"
+    public static let defaultChecksForUpdates: Bool = true
     public static let defaultTopLeftAction: TapAction = .previousTrack
     public static let defaultTopRightAction: TapAction = .nextTrack
     public static let defaultBottomLeftAction: TapAction = .muteVolume
@@ -199,6 +201,11 @@ public final class GestureConfiguration {
             UserDefaults.standard.set(appearanceMode, forKey: Self.appearanceKey)
             NotificationCenter.default.post(name: Notification.Name("RimAppearanceChanged"), object: nil)
         }
+    }
+
+    /// Ask GitHub once a day whether a newer version exists.
+    public var checksForUpdates: Bool {
+        didSet { UserDefaults.standard.set(checksForUpdates, forKey: Self.checksForUpdatesKey) }
     }
 
     public var topLeftAction: TapAction {
@@ -299,6 +306,7 @@ public final class GestureConfiguration {
         self.edgeZoneHeightMode = defaults.object(forKey: Self.edgeZoneHeightModeKey) as? Int ?? Self.defaultEdgeZoneHeightMode
         self.requireModifier = defaults.object(forKey: Self.requireModifierKey) as? Bool ?? Self.defaultRequireModifier
         self.appearanceMode = defaults.string(forKey: Self.appearanceKey) ?? Self.defaultAppearance
+        self.checksForUpdates = defaults.object(forKey: Self.checksForUpdatesKey) as? Bool ?? Self.defaultChecksForUpdates
 
         if let raw = defaults.string(forKey: Self.topLeftActionKey), let action = TapAction(rawValue: raw) {
             self.topLeftAction = action
@@ -383,6 +391,7 @@ public final class GestureConfiguration {
         edgeZoneHeightMode = Self.defaultEdgeZoneHeightMode
         requireModifier = Self.defaultRequireModifier
         appearanceMode = Self.defaultAppearance
+        checksForUpdates = Self.defaultChecksForUpdates
         topLeftAction = Self.defaultTopLeftAction
         topRightAction = Self.defaultTopRightAction
         bottomLeftAction = Self.defaultBottomLeftAction

@@ -67,6 +67,7 @@ public struct MenuBarPopupView: View {
             onNavigate: { showSettings = true },
             onQuit: { showQuitConfirmation = true }
         ) {
+            UpdateSection()
             LevelsSection()
 
             RimSection("Gestures") {
@@ -128,6 +129,27 @@ public struct MenuBarPopupView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Trackpad edge gestures will stop working until you relaunch Rim.")
+        }
+    }
+}
+
+/// Shown only while a newer version is available.
+private struct UpdateSection: View {
+    private let updates = UpdateChecker.shared
+
+    var body: some View {
+        if let version = updates.availableVersion {
+            RimSection {
+                SettingsRow(icon: "arrow.down.circle", title: "Rim \(version) is available", subtitle: "You have \(updates.currentVersion)") {
+                    Button("Download") {
+                        updates.openDownloadPage()
+                        AppDelegate.shared?.closePopover()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                    .tint(.rimAccent)
+                }
+            }
         }
     }
 }

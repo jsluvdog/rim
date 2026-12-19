@@ -99,6 +99,8 @@ public struct PreferencesView: View {
             }
 
             HapticSettingsSection()
+
+            UpdateSettingsSection()
         }
         .alert("Quit Rim?", isPresented: $showQuitConfirmation) {
             Button("Quit Rim", role: .destructive) {
@@ -110,6 +112,43 @@ public struct PreferencesView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: Notification.Name("RimRequestQuitConfirmation"))) { _ in
             showQuitConfirmation = true
+        }
+    }
+}
+
+private struct UpdateSettingsSection: View {
+    @Bindable private var config = GestureConfiguration.shared
+    private let updates = UpdateChecker.shared
+
+    var body: some View {
+        RimSection("Updates") {
+            ToggleRow(
+                icon: "arrow.triangle.2.circlepath",
+                title: "Check for Updates",
+                subtitle: "Asks GitHub once a day",
+                isOn: $config.checksForUpdates
+            )
+            .onChange(of: config.checksForUpdates) { updates.settingChanged() }
+            RowDivider()
+            SettingsRow(icon: "arrow.down.circle", title: statusText) {
+                if updates.availableVersion != nil {
+                    Button("Download") { updates.openDownloadPage() }
+                } else {
+                    Button("Check Now") { Task { await updates.checkNow() } }
+                        .disabled(updates.status == .checking)
+                }
+            }
+            .controlSize(.small)
+        }
+    }
+
+    private var statusText: String {
+        if let version = updates.availableVersion { return "Rim \(version) is available" }
+        return switch updates.status {
+        case .idle: "Version \(updates.currentVersion)"
+        case .checking: "Checking…"
+        case .upToDate: "Rim is up to date"
+        case .failed: "Couldn't reach GitHub"
         }
     }
 }

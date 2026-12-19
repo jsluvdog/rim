@@ -28,7 +28,7 @@ Rim is a trackpad gesture app for macOS. Slide one finger along the right edge t
 - **Real playback scrubbing.** Rim sets the position in the app that is playing, even in the background, instead of pressing arrow keys. Slide slowly for fine steps or quickly to cover ground.
 - **More than volume and brightness.** Any edge can also control the keyboard backlight or Night Shift warmth, or switch your speakers or microphone.
 - **Works without the Accessibility permission.** Grant it for the native HUD. Without it, slides still change the volume and brightness.
-- **Private.** No analytics, no third-party packages, and no network connections.
+- **Private.** No analytics and no third-party packages. The only network connection is a daily check for a new version, which you can turn off.
 
 ## Default gestures
 
@@ -78,7 +78,7 @@ Rim uses the Accessibility permission for two things: pressing the system volume
 
 ### Update
 
-Rim doesn't check for updates. To update, download the latest version and replace the app in your Applications folder. Your settings are kept.
+When a new version is out, a dot appears in Rim's menu bar icon and the menu shows a **Download** button. Quit Rim, then replace the app in your Applications folder. Your settings are kept.
 
 ## Questions
 
@@ -104,7 +104,7 @@ Scrubbing works with apps and websites that report their position to Now Playing
 
 ### Does Rim collect any data?
 
-No. Rim has no analytics and makes no network connections.
+No. Rim has no analytics. Once a day it asks GitHub for the latest version number, without sending anything about you or your Mac beyond what any web request shows, such as your IP address. Turn this off in **Preferences → Updates**.
 
 ## Build from source
 

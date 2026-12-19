@@ -65,6 +65,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         }
         GlobalHotkeyManager.shared.register(hotkey: GestureConfiguration.shared.hotkey)
 
+        UpdateChecker.shared.onAvailabilityChange = { [weak self] in self?.updateStatusIcon() }
+        UpdateChecker.shared.start()
+
         NSLog("[Rim] Application initialized.")
     }
 
@@ -86,15 +89,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         guard let button = statusItem?.button else { return }
 
         // Render crisp menu bar template icon
-        let icon = createMenuBarIcon()
-        button.image = icon
+        updateStatusIcon()
         button.imagePosition = .imageOnly
         button.target = self
         button.action = #selector(togglePopover(_:))
         button.sendAction(on: [.leftMouseDown, .rightMouseUp])
     }
 
-    private func createMenuBarIcon() -> NSImage {
+    private func updateStatusIcon() {
+        let version = UpdateChecker.shared.availableVersion
+        statusItem?.button?.image = Self.menuBarIcon(hasUpdate: version != nil)
+        statusItem?.button?.toolTip = version.map { "Rim \($0) is available" }
+    }
+
+    /// - Parameter hasUpdate: adds a dot in the middle.
+    static func menuBarIcon(hasUpdate: Bool) -> NSImage {
         let size = NSSize(width: 18, height: 18)
         let image = NSImage(size: size, flipped: false) { rect in
             guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
@@ -119,6 +128,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             }
             ctx.endTransparencyLayer()
 
+            if hasUpdate {
+                ctx.setFillColor(gray: 0, alpha: 1)
+                ctx.fillEllipse(in: CGRect(x: 6.5, y: 6.5, width: 5, height: 5))
+            }
             return true
         }
         image.isTemplate = true
@@ -318,6 +331,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     private func showContextMenu(button: NSStatusBarButton) {
         let menu = NSMenu()
+        if let version = UpdateChecker.shared.availableVersion {
+            menu.addItem(NSMenuItem(title: "Download Rim \(version)…", action: #selector(openDownloadPage), keyEquivalent: ""))
+            menu.addItem(NSMenuItem.separator())
+        }
         menu.addItem(NSMenuItem(title: "Preferences…", action: #selector(openSettingsWindow), keyEquivalent: ","))
         menu.addItem(NSMenuItem(title: "About Rim…", action: #selector(openAboutWindow), keyEquivalent: ""))
         menu.addItem(NSMenuItem.separator())
@@ -340,6 +357,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             closePopover()
             return
         }
+    }
+
+    @objc private func openDownloadPage() {
+        UpdateChecker.shared.openDownloadPage()
     }
 
     @objc func openSettingsWindow() {
