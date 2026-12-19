@@ -7,7 +7,8 @@ import Foundation
 final class PlaybackPositionController {
     static let shared = PlaybackPositionController(
         read: NowPlayingReader.read,
-        seek: { SystemActionController.shared.seek(to: $0) }
+        seek: { SystemActionController.shared.seek(to: $0) },
+        muteDuring: SeekMute.shared.perform
     )
 
     struct Info: Decodable, Equatable {
@@ -22,19 +23,28 @@ final class PlaybackPositionController {
     struct Progress {
         /// Position within the track (0...1).
         var fraction: Float
-        /// Position in units of one full-edge slide, for evenly spaced haptic ticks.
+        /// Finger travel in units of one full-edge slide, for evenly spaced haptic ticks.
         var slideUnits: Float
     }
 
-    /// A full-edge slide covers the whole track, or at most this many seconds of longer media.
-    static let maxSlideSpan: Double = 300
-    private static let seekInterval: TimeInterval = 0.25
+    /// Seconds that a full-edge slide covers. Like a pointer, slow movement is precise and fast movement covers ground.
+    /// - Parameter speed: full-edge slides per second.
+    static func span(atSpeed speed: Double, duration: Double) -> Double {
+        let slow = min(60, duration / 2)
+        let fast = min(duration, max(300, duration / 2))
+        let t = min(max((speed - 0.15) / 1.35, 0), 1)
+        return slow * pow(fast / slow, t * t * (3 - 2 * t))
+    }
+
+    /// Often enough for the picture to follow the finger, and shorter than `SeekMute.holdTime`, so the sound stays off
+    /// between the seeks of one movement.
+    private static let seekInterval: TimeInterval = 0.2
     private static let minimumChange: Double = 0.5
 
     private struct Session {
         let info: Info
         let maxPosition: Double
-        let span: Double
+        var travel: Double = 0
         var position: Double
         var sentPosition: Double
     }
@@ -47,27 +57,36 @@ final class PlaybackPositionController {
 
     private let read: () -> Info?
     private let seek: (Double) -> Void
+    private let muteDuring: (@escaping () -> Void) -> Void
     private let readQueue = DispatchQueue(label: "rim.nowplaying", qos: .userInteractive)
     private let queue = DispatchQueue(label: "rim.scrub", qos: .userInteractive)
 
     // Confined to queue
     private var generation = 0
     private var session: Session?
-    private var earlyDelta: Double = 0 // movement that arrives before the position has been read
-    private var hasEnded = false
+    private var earlyMoves: [(delta: Double, speed: Double)] = [] // made before the position has been read
     private var isSeekScheduled = false
+    private var lastMove: TimeInterval?
+    private var speed: Double = 0
+    private var hasEnded = false
     private var lastSeek: LastSeek?
 
-    init(read: @escaping () -> Info?, seek: @escaping (Double) -> Void) {
+    init(
+        read: @escaping () -> Info?, seek: @escaping (Double) -> Void,
+        muteDuring: @escaping (@escaping () -> Void) -> Void = { $0() }
+    ) {
         self.read = read
         self.seek = seek
+        self.muteDuring = muteDuring
     }
 
     func begin() {
         queue.async { [self] in
             generation += 1
             session = nil
-            earlyDelta = 0
+            earlyMoves = []
+            lastMove = nil
+            speed = 0
             hasEnded = false
             let current = generation
             readQueue.async { [self] in
@@ -81,16 +100,17 @@ final class PlaybackPositionController {
     }
 
     /// Moves by a fraction of a full-edge slide. Returns nil while nothing seekable is known to be playing.
-    func adjust(by delta: Float) -> Progress? {
+    func adjust(by delta: Float, at now: TimeInterval = ProcessInfo.processInfo.systemUptime) -> Progress? {
         queue.sync {
+            updateSpeed(delta: Double(delta), at: now)
             guard session != nil else {
-                earlyDelta += Double(delta)
+                earlyMoves.append((Double(delta), speed))
                 return nil
             }
-            move(by: Double(delta))
+            move(by: Double(delta), speed: speed)
             scheduleSeek()
             return session.map {
-                Progress(fraction: Float($0.position / $0.maxPosition), slideUnits: Float($0.position / $0.span))
+                Progress(fraction: Float($0.position / $0.maxPosition), slideUnits: Float($0.travel))
             }
         }
     }
@@ -111,11 +131,11 @@ final class PlaybackPositionController {
         session = Session(
             info: info,
             maxPosition: maxPosition,
-            span: min(info.duration, Self.maxSlideSpan),
             position: position,
             sentPosition: position
         )
-        move(by: earlyDelta)
+        for early in earlyMoves { move(by: early.delta, speed: early.speed) }
+        earlyMoves = []
         if hasEnded { sendSeekIfNeeded() } else { scheduleSeek() }
     }
 
@@ -128,9 +148,20 @@ final class PlaybackPositionController {
         return info.elapsed + (info.timestamp.map { now - $0 } ?? 0) * info.rate
     }
 
-    private func move(by delta: Double) {
+    private func updateSpeed(delta: Double, at now: TimeInterval) {
+        // Long gaps mean the finger was resting; very short ones are frames delivered in a burst
+        let elapsed = lastMove.map { min(max(now - $0, 0.004), 0.1) } ?? 0.01
+        lastMove = now
+        // Average over about 40 ms, because single frames are noisy
+        speed += (abs(delta) / elapsed - speed) * (1 - exp(-elapsed / 0.04))
+    }
+
+    private func move(by delta: Double, speed: Double) {
         guard var current = session else { return }
-        current.position = min(max(current.position + delta * current.span, 0), current.maxPosition)
+        let wanted = current.position + delta * Self.span(atSpeed: speed, duration: current.info.duration)
+        current.position = min(max(wanted, 0), current.maxPosition)
+        // No haptic ticks while pushing against either end
+        if current.position == wanted { current.travel += delta }
         session = current
     }
 
@@ -149,7 +180,7 @@ final class PlaybackPositionController {
         guard let current = session, abs(current.position - current.sentPosition) >= Self.minimumChange else { return false }
         session?.sentPosition = current.position
         lastSeek = LastSeek(info: current.info, position: current.position, time: Date().timeIntervalSince1970)
-        seek(current.position)
+        if current.info.rate > 0 { muteDuring { [seek] in seek(current.position) } } else { seek(current.position) }
         return true
     }
 }

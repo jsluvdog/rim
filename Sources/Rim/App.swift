@@ -51,6 +51,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         }
 
         // Start trackpad gesture manager
+        SeekMute.shared.recoverFromCrash()
         TrackpadGestureManager.shared.start()
         if GestureConfiguration.shared.isNativeHUDEnabled && !SystemKeyController.shared.hasPermission {
             SystemKeyController.shared.requestPermission()
@@ -74,6 +75,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             localKeyMonitor = nil
         }
         TrackpadGestureManager.shared.stop()
+        SeekMute.shared.finish()
     }
 
     // MARK: - Status Item & Menu Bar

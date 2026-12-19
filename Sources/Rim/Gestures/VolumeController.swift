@@ -152,9 +152,13 @@ public final class VolumeController {
         return setVolume(target)
     }
 
-    /// Checks if default output device is muted.
+    /// Checks if default output device is muted. The short mute around a seek doesn't count.
     public func isMuted() -> Bool {
         guard let deviceID = defaultOutputDeviceID() else { return false }
+        return isMuted(deviceID: deviceID) && !SeekMute.shared.isActive
+    }
+
+    func isMuted(deviceID: AudioDeviceID) -> Bool {
         var address = AudioObjectPropertyAddress(
             mSelector: kAudioDevicePropertyMute,
             mScope: kAudioDevicePropertyScopeOutput,
@@ -173,6 +177,11 @@ public final class VolumeController {
             // Drop any in-flight ramp so it can't keep changing the volume after muting
             lock.withLock { ramp = nil }
         }
+        setMuted(muted, deviceID: deviceID)
+        onVolumeChanged?(currentVolume(), muted)
+    }
+
+    func setMuted(_ muted: Bool, deviceID: AudioDeviceID) {
         var address = AudioObjectPropertyAddress(
             mSelector: kAudioDevicePropertyMute,
             mScope: kAudioDevicePropertyScopeOutput,
@@ -181,7 +190,6 @@ public final class VolumeController {
         var val: UInt32 = muted ? 1 : 0
         let size = UInt32(MemoryLayout<UInt32>.size)
         _ = AudioObjectSetPropertyData(deviceID, &address, 0, nil, size, &val)
-        onVolumeChanged?(currentVolume(), muted)
     }
 
     /// Toggles mute state of default output device.

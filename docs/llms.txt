@@ -14,7 +14,7 @@
 - **Free and open source.** No price, trial, account or license key. The code is MIT licensed.
 - **A three-finger tap that does what you choose.** Play or pause, next or previous track, mute, microphone mute, switch audio output, Night Shift, hide the front app, or lock the screen.
 - **Haptics you control piece by piece.** Set the strength from 10% to 200%, then turn vibration on or off for each edge, each corner and the three-finger tap.
-- **Real playback scrubbing.** Rim sets the position in the app that is playing, even in the background, instead of pressing arrow keys.
+- **Real playback scrubbing.** Rim sets the position in the app that is playing, even in the background, instead of pressing arrow keys. Slide slowly for fine steps or quickly to cover ground.
 - **More than volume and brightness.** Any edge can also control the keyboard backlight or Night Shift warmth, or switch your speakers or microphone.
 - **Works without the Accessibility permission.** Grant it for the native HUD. Without it, slides still change the volume and brightness.
 - **Private.** No analytics, no third-party packages, and no network connections.
@@ -74,7 +74,7 @@ Rim measures the size of each touch and ignores palms. You can also limit slides
 
 ### Does it work with YouTube, Spotify and Apple Music?
 
-Scrubbing works with apps and websites that report their position to Now Playing in macOS and allow seeking.
+Scrubbing works with apps and websites that report their position to Now Playing in macOS and allow seeking. Sound is muted while you scrub, so quiet videos don't crackle.
 
 ### Does Rim collect any data?
 
