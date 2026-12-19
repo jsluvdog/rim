@@ -21,6 +21,7 @@ Rim is a trackpad gesture app for macOS. Slide one finger along the right edge t
 
 ## Why Rim
 
+- **It feels great.** Sliding feels like turning a real dial: a crisp Force Touch click for every 3%, at the strength you like. The pointer stays still, and palms and three-finger drags are ignored, so it responds when you mean it to.
 - **Free and open source.** No price, trial, account or license key. The code is MIT licensed.
 - **A three-finger tap that does what you choose.** Play or pause, next or previous track, mute, microphone mute, switch audio output, Night Shift, hide the front app, or lock the screen.
 - **Haptics you control piece by piece.** Set the strength from 10% to 200%, then turn vibration on or off for each edge, each corner and the three-finger tap.
