@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rim: trackpad edge gestures for Mac</title>
+  <meta name="description" content="A free, open-source menu bar app that turns the edges and corners of your Mac trackpad into controls for brightness, volume and media.">
+  <meta name="color-scheme" content="dark light">
+  <meta property="og:title" content="Rim">
+  <meta property="og:description" content="Turn the edges and corners of your Mac trackpad into controls.">
+  <meta property="og:image" content="https://jsluvdog.github.io/rim/icon.png">
+  <meta property="og:url" content="https://jsluvdog.github.io/rim/">
+  <link rel="canonical" href="https://jsluvdog.github.io/rim/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div>
+        <img class="icon" src="icon.png" width="96" height="96" alt="">
+        <h1>Rim</h1>
+        <p class="lead">Turn the edges and corners of your Mac trackpad into controls.</p>
+        <p class="actions">
+          <a class="button" href="https://github.com/jsluvdog/rim/releases/latest/download/Rim.zip">Download for Mac</a>
+          <a href="https://github.com/jsluvdog/rim">View on GitHub</a>
+        </p>
+        <p class="note">Free and open source. Needs macOS 14 or later and Apple silicon.</p>
+      </div>
+      <img class="popup" src="popup.png" width="340" height="580" alt="The Rim menu bar popup with sliders for brightness, volume, sensitivity and edge width">
+    </header>
+
+    <section>
+      <h2>What each gesture does</h2>
+      <p>These are the defaults. Change any of them in Preferences.</p>
+      <div class="pad" role="img" aria-label="Trackpad map. Left edge: brightness. Right edge: volume. Bottom edge: playback position. Corners: previous track, next track, mute, lock screen. Three-finger tap: play or pause.">
+        <span class="edge left"></span><span class="edge right"></span><span class="edge bottom"></span>
+        <span class="label tl">Previous track</span><span class="label tr">Next track</span>
+        <span class="label l">Brightness</span><span class="label r">Volume</span>
+        <span class="label c">Three-finger tap<br><b>Play or pause</b></span>
+        <span class="label bl">Mute</span><span class="label b">Playback position</span><span class="label br">Lock screen</span>
+      </div>
+      <p class="note">Slide along an edge. Double-tap a corner.</p>
+    </section>
+
+    <section>
+      <h2>Made to feel built in</h2>
+      <dl class="features">
+        <div><dt>Native HUD</dt><dd>Volume and brightness slides show the bars built into macOS.</dd></div>
+        <div><dt>Haptics you can tune</dt><dd>Feel a click for every 3% you slide. Set the strength, and choose what vibrates.</dd></div>
+        <div><dt>Palm rejection</dt><dd>Resting the heel of your hand on the trackpad doesn't trigger a slide.</dd></div>
+        <div><dt>Taps and drags kept apart</dt><dd>A three-finger drag doesn't count as a three-finger tap.</dd></div>
+        <div><dt>Steady pointer</dt><dd>The pointer stays where it is while you slide.</dd></div>
+        <div><dt>No tracking</dt><dd>No analytics and no third-party packages. You can read all of the code.</dd></div>
+      </dl>
+    </section>
+
+    <section>
+      <h2>Install</h2>
+      <ol>
+        <li>Download <a href="https://github.com/jsluvdog/rim/releases/latest/download/Rim.zip">Rim.zip</a> and double-click it to unzip.</li>
+        <li>Drag Rim to your Applications folder and open it.</li>
+        <li>macOS blocks the first launch, because Rim isn't notarized by Apple. Click <b>Done</b>, go to <b>System Settings → Privacy &amp; Security</b>, scroll down, and click <b>Open Anyway</b>.</li>
+        <li>Turn on Rim in <b>System Settings → Privacy &amp; Security → Accessibility</b>, then quit Rim and open it again. This lets Rim show the native HUD and block stray clicks from three-finger taps.</li>
+      </ol>
+    </section>
+  </main>
+  <footer>
+    <span>© 2026 j.s</span>
+    <a href="https://github.com/jsluvdog/rim/blob/main/LICENSE">MIT License</a>
+    <a href="https://github.com/jsluvdog/rim/issues">Report a problem</a>
+  </footer>
+</body>
+</html>
