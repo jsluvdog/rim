@@ -3,16 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rim: trackpad edge gestures for Mac</title>
-  <meta name="description" content="A free, open-source menu bar app that turns the edges and corners of your Mac trackpad into controls for brightness, volume and media.">
+  <title>Rim: free trackpad volume and brightness gestures for Mac</title>
+  <meta name="description" content="Free, open-source Mac app for trackpad edge gestures. Slide to control volume, brightness and playback, with the native HUD, haptics and palm rejection.">
   <meta name="color-scheme" content="dark light">
-  <meta property="og:title" content="Rim">
-  <meta property="og:description" content="Turn the edges and corners of your Mac trackpad into controls.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Rim: trackpad edge gestures for Mac">
+  <meta property="og:description" content="Free, open-source Mac app for trackpad edge gestures. Slide to control volume, brightness and playback, with the native HUD, haptics and palm rejection.">
   <meta property="og:image" content="https://jsluvdog.github.io/rim/icon.png">
   <meta property="og:url" content="https://jsluvdog.github.io/rim/">
   <link rel="canonical" href="https://jsluvdog.github.io/rim/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Rim",
+    "description": "Free, open-source Mac app for trackpad edge gestures. Slide to control volume, brightness and playback, with the native HUD, haptics and palm rejection.",
+    "url": "https://jsluvdog.github.io/rim/",
+    "downloadUrl": "https://github.com/jsluvdog/rim/releases/latest/download/Rim.zip",
+    "image": "https://jsluvdog.github.io/rim/icon.png",
+    "screenshot": "https://jsluvdog.github.io/rim/popup.png",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "macOS 14 or later",
+    "license": "https://github.com/jsluvdog/rim/blob/main/LICENSE",
+    "sameAs": "https://github.com/jsluvdog/rim",
+    "isAccessibleForFree": true,
+    "author": { "@type": "Person", "name": "j.s", "url": "https://github.com/jsluvdog" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
 </head>
 <body>
   <main>
@@ -20,7 +40,7 @@
       <div>
         <img class="icon" src="icon.png" width="96" height="96" alt="">
         <h1>Rim</h1>
-        <p class="lead">Turn the edges and corners of your Mac trackpad into controls.</p>
+        <p class="lead">Control volume, brightness and playback from the edges of your Mac trackpad.</p>
         <p class="actions">
           <a class="button" href="https://github.com/jsluvdog/rim/releases/latest/download/Rim.zip">Download for Mac</a>
           <a href="https://github.com/jsluvdog/rim">View on GitHub</a>
@@ -44,15 +64,41 @@
     </section>
 
     <section>
-      <h2>Made to feel built in</h2>
+      <h2>Why Rim</h2>
       <dl class="features">
+        <div><dt>Free and open source</dt><dd>No price, trial, account or license key. The code is MIT licensed.</dd></div>
+        <div><dt>A three-finger tap you choose</dt><dd>Play, pause, skip, mute, lock the screen and more. Three-finger drags don't set it off.</dd></div>
+        <div><dt>Haptics, piece by piece</dt><dd>Set the strength from 10% to 200%, then turn it on or off for each edge and corner.</dd></div>
+        <div><dt>Real playback scrubbing</dt><dd>Rim sets the position in the app that is playing, even in the background.</dd></div>
         <div><dt>Native HUD</dt><dd>Volume and brightness slides show the bars built into macOS.</dd></div>
-        <div><dt>Haptics you can tune</dt><dd>Feel a click for every 3% you slide. Set the strength, and choose what vibrates.</dd></div>
         <div><dt>Palm rejection</dt><dd>Resting the heel of your hand on the trackpad doesn't trigger a slide.</dd></div>
-        <div><dt>Taps and drags kept apart</dt><dd>A three-finger drag doesn't count as a three-finger tap.</dd></div>
-        <div><dt>Steady pointer</dt><dd>The pointer stays where it is while you slide.</dd></div>
-        <div><dt>No tracking</dt><dd>No analytics and no third-party packages. You can read all of the code.</dd></div>
+        <div><dt>Works without Accessibility</dt><dd>Grant the permission for the native HUD. Without it, slides still work.</dd></div>
+        <div><dt>Private</dt><dd>No analytics, no third-party packages and no network connections.</dd></div>
       </dl>
+    </section>
+
+    <section>
+      <h2>Compared with other apps</h2>
+      <div class="table" role="region" aria-label="Comparison table" tabindex="0">
+        <table>
+          <thead><tr><th scope="col"><span class="sr">Feature</span></th><th scope="col">Rim</th><th scope="col"><a href="https://slidr.xyz/">Slidr</a></th><th scope="col"><a href="https://edgebar.xyz/">EdgeBar</a></th><th scope="col"><a href="https://github.com/meticha/macfader-app">MacFader</a></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Price</th><td><b>Free</b></td><td>$4.99</td><td>$9 (regular price $14)</td><td>Paid</td></tr>
+            <tr><th scope="row">Open source</th><td><b>Yes (MIT)</b></td><td>Not listed</td><td>Not listed</td><td>No</td></tr>
+            <tr><th scope="row">Volume and brightness slides</th><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Three-finger tap</th><td><b>Choose from 9 actions</b></td><td>Middle click</td><td>Not listed</td><td>Not listed</td></tr>
+            <tr><th scope="row">Haptics</th><td><b>10–200% strength, on or off per edge and corner</b></td><td>Light, Medium or Strong</td><td>Adjustable strength</td><td>Yes</td></tr>
+            <tr><th scope="row">Scrub through media</th><td><b>Sets the position directly</b></td><td>Yes</td><td>Not listed</td><td>Presses seek keys</td></tr>
+            <tr><th scope="row">Night Shift warmth slide</th><td><b>Yes</b></td><td>Not listed</td><td>Not listed</td><td>Not listed</td></tr>
+            <tr><th scope="row">Keyboard backlight slide</th><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Palm rejection</th><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Accessibility permission</th><td><b>Optional</b></td><td>Required</td><td>Required</td><td>Asked for</td></tr>
+            <tr><th scope="row">External monitor brightness</th><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Intel Macs</th><td>No</td><td>Not listed</td><td>Not listed</td><td>No</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Based on each app's own website or README on December 18, 2026. "Not listed" means we didn't find it there. <a href="https://github.com/jsluvdog/rim/issues">Report a mistake</a></p>
     </section>
 
     <section>
@@ -63,6 +109,24 @@
         <li>macOS blocks the first launch, because Rim isn't notarized by Apple. Click <b>Done</b>, go to <b>System Settings → Privacy &amp; Security</b>, scroll down, and click <b>Open Anyway</b>.</li>
         <li>Turn on Rim in <b>System Settings → Privacy &amp; Security → Accessibility</b>, then quit Rim and open it again. This lets Rim show the native HUD and block stray clicks from three-finger taps.</li>
       </ol>
+    </section>
+
+    <section>
+      <h2>Questions</h2>
+      <div class="faq">
+        <h3>How do I control Mac volume with the trackpad?</h3>
+        <p>macOS has no built-in gesture for it. Install Rim, then slide one finger up or down the right edge of the trackpad. The left edge changes the brightness.</p>
+        <h3>Is there a free alternative to Slidr, EdgeBar or MacFader?</h3>
+        <p>Yes. Rim is free and open source, and covers volume, brightness, keyboard backlight, media controls and corner taps. It doesn't change the brightness of external monitors.</p>
+        <h3>Can I play and pause with a three-finger tap on a Mac?</h3>
+        <p>Yes, that's the default in Rim. Tap anywhere on the trackpad with three fingers. Three-finger drags and swipes are ignored.</p>
+        <h3>Will my palm change the volume by accident?</h3>
+        <p>Rim measures the size of each touch and ignores palms. You can also limit slides to the lower half or quarter of the side edges, or require holding <kbd>Fn</kbd> or <kbd>⌥</kbd>.</p>
+        <h3>Does it work with YouTube, Spotify and Apple Music?</h3>
+        <p>Scrubbing works with apps and websites that report their position to Now Playing in macOS and allow seeking.</p>
+        <h3>Does Rim collect any data?</h3>
+        <p>No. Rim has no analytics and makes no network connections.</p>
+      </div>
     </section>
   </main>
   <footer>
