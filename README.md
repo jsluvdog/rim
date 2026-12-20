@@ -96,7 +96,7 @@ Yes, that's the default in Rim. Tap anywhere on the trackpad with three fingers.
 
 ### Will my palm change the volume by accident?
 
-Rim measures the size of each touch and ignores palms. You can also limit slides to the lower half or quarter of the side edges, or require holding <kbd>Fn</kbd> or <kbd>⌥</kbd>.
+Rim measures the size of each touch and ignores palms. The top corners also ignore taps while you type. You can also limit slides to the lower half or quarter of the side edges, or require holding <kbd>Fn</kbd> or <kbd>⌥</kbd>.
 
 ### Does it work with YouTube, Spotify and Apple Music?
 

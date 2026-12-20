@@ -100,3 +100,29 @@ struct CornerTapDetector<Corner: Equatable> {
     /// Any other contact in between means the taps do not belong together.
     mutating func reset() { lastTap = nil }
 }
+
+/// Rejects accidental taps on the top corners, which lie right below the keyboard, where thumbs and palms brush the
+/// trackpad while typing.
+struct TypingTapGuard {
+    /// How long after a key press a tap still counts as part of typing. Longer than the gaps between keys in steady
+    /// typing, but short enough for a deliberate double-tap right after it; 1.5 s blocked those.
+    static let typingCooldown: TimeInterval = 0.6
+    /// How long after a palm touched the trackpad a tap may belong to the same resting hand.
+    static let palmCooldown: TimeInterval = 0.5
+    /// Longest contact ellipse of a fingertip. Fingers measured up to 9.5 (see `PalmFilter`); a thumb's side or the
+    /// edge of a palm is often longer, even when it is too brief to be recognized as a palm.
+    static let maxFingertipLength: Float = 9.6
+
+    enum Reason: String { case typing, palmNearby = "palm nearby", largeContact = "large contact" }
+
+    /// - Parameters:
+    ///   - sinceKeyPress: time from the last key press to the moment the finger landed; negative if a key was pressed later.
+    ///   - sincePalm: the same for the last moment a palm was on the trackpad.
+    ///   - length: longest contact ellipse during the tap.
+    static func rejection(sinceKeyPress: TimeInterval, sincePalm: TimeInterval, length: Float) -> Reason? {
+        if sinceKeyPress < typingCooldown { return .typing }
+        if sincePalm < palmCooldown { return .palmNearby }
+        if length > maxFingertipLength { return .largeContact }
+        return nil
+    }
+}

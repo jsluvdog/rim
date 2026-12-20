@@ -1,6 +1,7 @@
 import Foundation
 import AppKit
 import CoreGraphics
+import os
 
 public final class TrackpadGestureManager {
     public static let shared = TrackpadGestureManager()
@@ -33,6 +34,7 @@ public final class TrackpadGestureManager {
         let isCornerStart: Bool
         let initialCorner: TrackpadCorner?
         let touchStartTime: TimeInterval
+        var maxLength: Float // longest contact ellipse so far
         var audioDevices: [AudioDevice] = []
         var selectedAudioIndex: Int = 0
         var audioAccumulatedDelta: Float = 0.0
@@ -41,6 +43,10 @@ public final class TrackpadGestureManager {
         var hasPlaybackProgress: Bool = false
         var keyStepper: KeyStepper? // set when this slide drives the system keys
     }
+
+    /// For tuning the tap limits. `NSLog` text is hidden in the system log, so these messages are marked public;
+    /// they hold only the corner, the reason, the contact size and the time since the last key press.
+    private static let tapLog = Logger(subsystem: "io.github.jsluvdog.rim", category: "taps")
 
     private let bridge = MultitouchSupportBridge()
     private let brightnessController = BrightnessController.shared
@@ -57,6 +63,11 @@ public final class TrackpadGestureManager {
     private var activeGesture: ActiveGesture?
     private var cornerTaps = CornerTapDetector<TrackpadCorner>()
     private var threeFingerTaps = ThreeFingerTapDetector()
+    private var lastPalmTime: TimeInterval = -.infinity
+    /// Time since any key was pressed. Only the time is available here, not the key, so it needs no permission.
+    var secondsSinceKeyPress: () -> TimeInterval = {
+        CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: .keyDown)
+    }
 
     /// State for freezing the mouse cursor during edge sliding
     private var isCursorFrozen: Bool = false
@@ -166,6 +177,7 @@ public final class TrackpadGestureManager {
 
         // A palm neither slides nor taps
         palmFilter.update(touches, slidingTouch: activeGesture.flatMap { $0.hasEngaged ? $0.touchID : nil })
+        if !palmFilter.rejected.isEmpty { lastPalmTime = now }
         let fingers = touches.filter { $0.state >= 2 && $0.state <= 4 && !palmFilter.rejected.contains($0.identifier) }
 
         // MARK: - Three-Finger Tap Detection
@@ -191,6 +203,10 @@ public final class TrackpadGestureManager {
 
         if var gesture = activeGesture {
             let tracked = touches.first(where: { $0.identifier == gesture.touchID })
+            if let tracked, (2...4).contains(tracked.state) {
+                gesture.maxLength = max(gesture.maxLength, tracked.majorAxis)
+                activeGesture = gesture // a tap never engages, so this frame may not be stored further down
+            }
 
             // Finger lifted (state 0 / 5 / 7) OR finger disappeared from the frame callback
             let isLifted = (tracked == nil) || (tracked!.state == 0 || tracked!.state >= 5)
@@ -203,7 +219,7 @@ public final class TrackpadGestureManager {
                 let isDoubleTap = gesture.initialCorner.map {
                     cornerTaps.fingerLifted(
                         from: $0, duration: now - gesture.touchStartTime, travel: totalTravel,
-                        isOnlyFinger: threeFingerTaps.fingers.count <= 1, at: now
+                        isOnlyFinger: threeFingerTaps.fingers.count <= 1 && !isAccidentalTap(gesture, in: $0, at: now), at: now
                     )
                 } ?? false
                 if isDoubleTap, let corner = gesture.initialCorner {
@@ -536,6 +552,7 @@ public final class TrackpadGestureManager {
                 isCornerStart: isCornerActionConfigured || ((inTop || inBottom) && (inLeft || inRight)),
                 initialCorner: detectedCorner,
                 touchStartTime: now,
+                maxLength: touch.majorAxis,
                 hasHitMinBoundary: initialVal <= 0.001,
                 hasHitMaxBoundary: initialVal >= 0.999
             )
@@ -654,6 +671,18 @@ public final class TrackpadGestureManager {
         return nil
     }
 
+    /// Whether a touch in a top corner came from typing rather than from a deliberate tap.
+    private func isAccidentalTap(_ gesture: ActiveGesture, in corner: TrackpadCorner, at now: TimeInterval) -> Bool {
+        guard corner == .topLeft || corner == .topRight, now - gesture.touchStartTime <= CornerTapDetector<TrackpadCorner>.maxTapDuration,
+              let reason = TypingTapGuard.rejection(
+                  sinceKeyPress: secondsSinceKeyPress() - (now - gesture.touchStartTime),
+                  sincePalm: gesture.touchStartTime - lastPalmTime, length: gesture.maxLength
+              )
+        else { return false }
+        Self.tapLog.notice("Ignored a tap at \(corner.rawValue, privacy: .public): \(reason.rawValue, privacy: .public), length \(gesture.maxLength, privacy: .public), \(self.secondsSinceKeyPress(), format: .fixed(precision: 2), privacy: .public) s after a key")
+        return true
+    }
+
     private func actionFor(corner: TrackpadCorner) -> TapAction {
         switch corner {
         case .topLeft: return config.topLeftAction
@@ -668,6 +697,6 @@ public final class TrackpadGestureManager {
         guard action != .none else { return }
         SystemActionController.shared.execute(action)
         if config.currentHaptics().corners.contains(corner) { playHaptic() }
-        NSLog("[Rim] Corner tap executed: \(action.displayName) at \(corner)")
+        Self.tapLog.notice("Double-tap at \(corner.rawValue, privacy: .public), length \(self.activeGesture?.maxLength ?? 0, privacy: .public), \(self.secondsSinceKeyPress(), format: .fixed(precision: 2), privacy: .public) s after a key")
     }
 }
