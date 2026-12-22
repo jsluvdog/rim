@@ -44,8 +44,8 @@ public final class TrackpadGestureManager {
         var keyStepper: KeyStepper? // set when this slide drives the system keys
     }
 
-    /// For tuning the tap limits. `NSLog` text is hidden in the system log, so these messages are marked public;
-    /// they hold only the corner, the reason, the contact size and the time since the last key press.
+    /// For tuning the tap and slide limits. `NSLog` text is hidden in the system log, so these messages are marked public;
+    /// they hold only the corner or edge, the reason, the contact size and the time since the last key press.
     private static let tapLog = Logger(subsystem: "io.github.jsluvdog.rim", category: "taps")
 
     private let bridge = MultitouchSupportBridge()
@@ -64,6 +64,9 @@ public final class TrackpadGestureManager {
     private var cornerTaps = CornerTapDetector<TrackpadCorner>()
     private var threeFingerTaps = ThreeFingerTapDetector()
     private var lastPalmTime: TimeInterval = -.infinity
+    private var lastPalmTimeLeft: TimeInterval = -.infinity
+    private var lastPalmTimeRight: TimeInterval = -.infinity
+    private var sideSlides = SideSlideGuard()
     /// Time since any key was pressed. Only the time is available here, not the key, so it needs no permission.
     var secondsSinceKeyPress: () -> TimeInterval = {
         CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: .keyDown)
@@ -178,6 +181,10 @@ public final class TrackpadGestureManager {
         // A palm neither slides nor taps
         palmFilter.update(touches, slidingTouch: activeGesture.flatMap { $0.hasEngaged ? $0.touchID : nil })
         if !palmFilter.rejected.isEmpty { lastPalmTime = now }
+        for touch in touches where palmFilter.rejected.contains(touch.identifier) {
+            if touch.normalized.position.x < 0.5 { lastPalmTimeLeft = now } else { lastPalmTimeRight = now }
+        }
+        sideSlides.update(touches, at: now)
         let fingers = touches.filter { $0.state >= 2 && $0.state <= 4 && !palmFilter.rejected.contains($0.identifier) }
 
         // MARK: - Three-Finger Tap Detection
@@ -314,6 +321,19 @@ public final class TrackpadGestureManager {
                 }
 
                 if primaryMovement >= engagementThreshold && now - gesture.touchStartTime >= minEngagementDelay {
+                    if gesture.action != .none, let edge = gesture.edge, edge == .left || edge == .right {
+                        let sinceKeyPress = secondsSinceKeyPress()
+                        if let reason = sideSlides.rejection(
+                            of: gesture.touchID, among: fingers, length: gesture.maxLength, edgeWidth: edgeWidth,
+                            sinceKeyPress: sinceKeyPress, lastPalm: edge == .left ? lastPalmTimeLeft : lastPalmTimeRight, at: now
+                        ) {
+                            Self.tapLog.notice("Ignored a slide at \(edge.rawValue, privacy: .public): \(reason.rawValue, privacy: .public), length \(gesture.maxLength, privacy: .public), \(sinceKeyPress, format: .fixed(precision: 2), privacy: .public) s after a key")
+                            sideSlides.reject(gesture.touchID)
+                            cancelGesture()
+                            return
+                        }
+                        Self.tapLog.notice("Slide at \(edge.rawValue, privacy: .public), length \(gesture.maxLength, privacy: .public), \(sinceKeyPress, format: .fixed(precision: 2), privacy: .public) s after a key, \(now - gesture.touchStartTime, format: .fixed(precision: 2), privacy: .public) s after landing")
+                    }
                     gesture.hasEngaged = true
                     gesture.lastX = x
                     gesture.lastY = y
@@ -464,7 +484,7 @@ public final class TrackpadGestureManager {
                 return false
             }
 
-            guard let touch = fingers.first(where: isEdgeTouch) else { return }
+            guard let touch = fingers.first(where: { !sideSlides.rejected.contains($0.identifier) && isEdgeTouch($0) }) else { return }
 
             let x = touch.normalized.position.x
             let y = touch.normalized.position.y
