@@ -27,13 +27,15 @@ final class PlaybackPositionController {
         var slideUnits: Float
     }
 
-    /// Seconds that a full-edge slide covers. Like a pointer, slow movement is precise and fast movement covers ground.
+    /// Seconds that a full-edge slide covers. At a normal speed playback moves in proportion to the finger: half the edge is
+    /// half the track. Faster movement goes further, and creeping goes less far, to settle on an exact spot.
     /// - Parameter speed: full-edge slides per second.
     static func span(atSpeed speed: Double, duration: Double) -> Double {
-        let slow = min(60, duration / 2)
-        let fast = min(duration, max(300, duration / 2))
-        let t = min(max((speed - 0.15) / 1.35, 0), 1)
-        return slow * pow(fast / slow, t * t * (3 - 2 * t))
+        func ramp(_ from: Double, _ to: Double) -> Double {
+            let t = min(max((speed - from) / (to - from), 0), 1)
+            return t * t * (3 - 2 * t)
+        }
+        return duration * (0.4 + 0.6 * ramp(0.04, 0.25) + 0.8 * ramp(0.9, 2.5))
     }
 
     /// Often enough for the picture to follow the finger, and shorter than `SeekMute.holdTime`, so the sound stays off
