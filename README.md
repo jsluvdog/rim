@@ -25,7 +25,7 @@ Rim is a trackpad gesture app for macOS. Slide one finger along the right edge t
 - **Free and open source.** No price, trial, account or license key. The code is MIT licensed.
 - **A three-finger tap that does what you choose.** Play or pause, next or previous track, mute, microphone mute, switch audio output, Night Shift, hide the front app, or lock the screen.
 - **Haptics you control piece by piece.** Set the strength from 10% to 200%, then turn vibration on or off for each edge, each corner and the three-finger tap.
-- **Real playback scrubbing.** Rim sets the position in the app that is playing, even in the background, instead of pressing arrow keys. Slide slowly for fine steps or quickly to cover ground.
+- **Real playback scrubbing.** Rim sets the position in the app that is playing, even in the background, instead of pressing arrow keys. Playback moves in proportion to your finger: half the edge is about half the video. Slide faster to go further, or slowly for finer steps.
 - **More than volume and brightness.** Any edge can also control the keyboard backlight or Night Shift warmth, or switch your speakers or microphone.
 - **Works without the Accessibility permission.** Grant it for the native HUD. Without it, slides still change the volume and brightness.
 - **Private.** No analytics and no third-party packages. The only network connection is a daily check for a new version, which you can turn off.
